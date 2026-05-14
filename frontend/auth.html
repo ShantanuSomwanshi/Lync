@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LYNC | Login</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <main class="frappe-container container d-flex flex-column justify-content-center min-vh-100 pb-5">
+        <div class="row w-100 m-0 fade-in">
+            <div class="col-md-6 col-lg-5 mx-auto">
+                
+                <!-- Header -->
+                <div class="text-center mb-4">
+                    <h2 class="fw-bold mb-1" id="auth-title">Welcome back</h2>
+                    <p class="text-muted small" id="auth-subtitle">Log in to find your next hackathon team.</p>
+                </div>
+
+                <!-- Frappe Auth Form -->
+                <div class="frappe-section p-4 p-md-5">
+                    <form id="auth-form" onsubmit="event.preventDefault();">
+                        
+                        <div class="frappe-field mb-3 d-none" id="field-name">
+                            <label for="auth-name">Full Name *</label>
+                            <input type="text" id="auth-name" class="form-control frappe-input w-100" placeholder="Alex Rivera">
+                        </div>
+
+                        <div class="frappe-field mb-3">
+                            <label for="auth-email">Email Address *</label>
+                            <input type="email" id="auth-email" class="form-control frappe-input w-100" placeholder="alex@stanford.edu" required>
+                        </div>
+
+                        <div class="frappe-field mb-4">
+                            <div class="d-flex justify-content-between align-items-center mb-1">
+                                <label for="auth-password" class="mb-0">Password *</label>
+                                <a href="#" class="text-muted small text-decoration-none auth-link" id="forgot-password-link">Forgot?</a>
+                            </div>
+                            <input type="password" id="auth-password" class="form-control frappe-input w-100" placeholder="••••••••" required>
+                        </div>
+
+                        <button type="submit" class="btn frappe-btn-primary w-100 py-2 mb-3" id="auth-submit-btn">
+                            Log In
+                        </button>
+
+                        <div class="auth-divider my-3">
+                            <span class="text-muted small">or continue with</span>
+                        </div>
+
+                        <button type="button" class="btn frappe-btn-secondary w-100 py-2 d-flex align-items-center justify-content-center gap-2">
+                            <svg width="16" height="16" fill="currentColor" viewBox="0 0 16 16"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.012 8.012 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg>
+                            GitHub
+                        </button>
+                    </form>
+                </div>
+
+                <!-- Toggle Login/Signup -->
+                <div class="text-center mt-4">
+                    <p class="text-muted small">
+                        <span id="auth-toggle-text">Don't have an account?</span> 
+                        <a href="#" class="text-white text-decoration-none fw-bold auth-link" onclick="toggleAuthMode(); return false;" id="auth-toggle-btn">Sign up</a>
+                    </p>
+                </div>
+
+            </div>
+        </div>
+    </main>
+
+    <!-- Bottom Nav -->
+    <nav class="bottom-dock-wrapper">
+        <div class="bottom-dock">
+            <button class="dock-btn" onclick="window.location.href='index.html'">Feed</button>
+            <div class="dock-divider"></div>
+            <button class="dock-btn" onclick="window.location.href='index.html#profile'">Profile</button>
+            <div class="dock-divider"></div>
+            <button class="dock-btn" id="btn-projects">Projects</button>
+            <div class="dock-divider"></div>
+            <button class="dock-btn dock-action active" id="btn-login" onclick="window.location.href='auth.html'">Login</button>
+        </div>
+    </nav>
+
+    <script src="script.js"></script>
+</body>
+</html>
