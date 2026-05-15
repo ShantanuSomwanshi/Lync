@@ -111,8 +111,10 @@ def token_required(fn):
 
         try:
             payload = jwt.decode(token, app.config["SECRET_KEY"], algorithms=["HS256"])
-            g.user_id = int(payload["sub"])
-            g.user_email = payload["email"]
+            user_id = int(payload["sub"])
+            user_email = payload["email"]
+            g.user_id = user_id
+            g.user_email = user_email
         except jwt.ExpiredSignatureError:
             return jsonify({"success": False, "message": "Token expired"}), 401
         except jwt.InvalidTokenError:
