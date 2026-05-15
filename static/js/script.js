@@ -47,7 +47,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     const token = getToken();
 
     if (!isAuthPage && !token) {
-        window.location.replace("auth.html");
+        window.location.replace("/auth.html");
         return;
     }
 
@@ -55,7 +55,7 @@ document.addEventListener("DOMContentLoaded", async () => {
         const ok = await isTokenValid();
         if (!ok) {
             clearToken();
-            window.location.replace("auth.html");
+            window.location.replace("/auth.html");
             return;
         }
     }
@@ -68,7 +68,7 @@ document.addEventListener("DOMContentLoaded", async () => {
         authBtn.onclick = function (e) {
             e.preventDefault();
             clearToken();
-            window.location.replace("auth.html");
+            window.location.replace("/auth.html");
         };
     }
 
@@ -231,7 +231,7 @@ function initAuthSubmit() {
             }
 
             setToken(data.token);
-            window.location.href = "feed.html";
+            window.location.href = "/feed.html";
         } catch (_err) {
             alert("Server error. Please try again.");
             submitBtn.textContent = isLoginMode ? "Log In" : "Create Account";
