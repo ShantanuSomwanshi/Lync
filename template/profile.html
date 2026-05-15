@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LYNC | Edit Profile</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <script src="{{ url_for('static', filename='js/script.js') }}"></script>
+
+</head>
+<body>
+
+    <main class="frappe-container container mt-4 mb-5 pb-5 fade-in">
+
+        <div class="frappe-page-head d-flex justify-content-between align-items-center mb-4">
+            <div class="d-flex align-items-center gap-2">
+                <h2 class="page-title mb-0">Edit Profile</h2>
+                <span class="frappe-badge badge-warning">Draft</span>
+            </div>
+            <div class="page-actions">
+                <button class="btn frappe-btn-secondary btn-sm me-2" onclick="window.location.href='index.html'">Cancel</button>
+                <button class="btn frappe-btn-primary btn-sm" id="save-profile-btn">Save Changes</button>
+            </div>
+        </div>
+
+        <div class="frappe-section p-0 overflow-hidden mb-4 border-0">
+            <div class="profile-banner" id="current-banner" style="background: linear-gradient(135deg, #2b5876 0%, #4e4376 100%);"></div>
+            
+            <div class="px-4 pb-4 position-relative profile-header-content">
+                <div class="profile-avatar-wrapper">
+                    <div id="user-avatar-edit" class="avatar-box-large shadow-sm d-flex align-items-center justify-content-center">
+                        <span class="text-muted small">Upload</span>
+                    </div>
+                </div>
+
+                <div class="frappe-field mt-3">
+                    <label>Choose Banner Theme</label>
+                    <div class="d-flex flex-wrap gap-2 mt-2" id="banner-presets">
+                        <div class="preset-box active" data-bg="linear-gradient(135deg, #2b5876 0%, #4e4376 100%)" style="background: linear-gradient(135deg, #2b5876 0%, #4e4376 100%)"></div>
+                        <div class="preset-box" data-bg="linear-gradient(to right, #0f2027, #203a43, #2c5364)" style="background: linear-gradient(to right, #0f2027, #203a43, #2c5364)"></div>
+                        <div class="preset-box" data-bg="linear-gradient(to right, #1D2B64, #F8CDDA)" style="background: linear-gradient(to right, #1D2B64, #F8CDDA)"></div>
+                        <div class="preset-box" data-bg="linear-gradient(to right, #000000, #434343)" style="background: linear-gradient(to right, #000000, #434343)"></div>
+                        <div class="preset-box" data-bg="#111111" style="background: #111111; border: 1px solid #333;"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <form id="profile-form" class="frappe-section p-4 mb-5">
+            
+            <h6 class="text-uppercase tracking-widest text-muted mb-3 fw-bold">Basic Information</h6>
+            <div class="row g-3 mb-4 pb-4 border-bottom border-dark">
+                <div class="col-md-6 frappe-field">
+                    <label for="prof-name">Full Name *</label>
+                    <input type="text" id="prof-name" class="form-control frappe-input" placeholder="e.g. Alex Rivera" required>
+                </div>
+                <div class="col-md-6 frappe-field">
+                    <label for="prof-exp">Experience Level</label>
+                    <select id="prof-exp" class="form-select frappe-input">
+                        <option value="beginner">Beginner (< 1 Year)</option>
+                        <option value="intermediate">Intermediate (1 - 3 Years)</option>
+                        <option value="advanced">Advanced (3+ Years)</option>
+                    </select>
+                </div>
+            </div>
+
+            <h6 class="text-uppercase tracking-widest text-muted mb-3 fw-bold">Education</h6>
+            <div class="row g-3 mb-4 pb-4 border-bottom border-dark">
+                <div class="col-md-6 frappe-field">
+                    <label for="prof-college">College / University</label>
+                    <input type="text" id="prof-college" class="form-control frappe-input" placeholder="e.g. Stanford University">
+                </div>
+                <div class="col-md-3 frappe-field">
+                    <label for="prof-year">Graduation Year</label>
+                    <input type="number" id="prof-year" class="form-control frappe-input" placeholder="2026">
+                </div>
+                <div class="col-md-3 frappe-field">
+                    <label for="prof-qual">Degree / Qualification</label>
+                    <input type="text" id="prof-qual" class="form-control frappe-input" placeholder="e.g. B.S. Computer Science">
+                </div>
+            </div>
+
+            <h6 class="text-uppercase tracking-widest text-muted mb-3 fw-bold">Skills & History</h6>
+            <div class="row g-3">
+                <div class="col-md-6 frappe-field">
+                    <label for="prof-stack">Tech Stack (Comma separated)</label>
+                    <input type="text" id="prof-stack" class="form-control frappe-input" placeholder="React, Python, Solidity, Figma">
+                    <small class="text-muted mt-1 d-block">These will appear as pills on your public profile.</small>
+                </div>
+                <div class="col-md-6 frappe-field">
+                    <label for="prof-hackathons">Previous Hackathons</label>
+                    <textarea id="prof-hackathons" class="form-control frappe-input" rows="3" placeholder="ETHGlobal 2024 - 1st Place&#10;HackMIT 2023 - Finalist"></textarea>
+                </div>
+            </div>
+
+        </form>
+
+    </main>
+
+    <nav class="bottom-dock-wrapper">
+        <div class="bottom-dock">
+            <button class="dock-btn" onclick="window.location.href='feed.html'">Feed</button>
+            <div class="dock-divider"></div>
+            <button class="dock-btn active" onclick="window.location.href='profile.html'">Profile</button>
+            <div class="dock-divider"></div>
+            <button class="dock-btn" id="btn-projects">Projects</button>
+            <div class="dock-divider"></div>
+            <button class="dock-btn dock-action" id="btn-login">Logout</button>
+        </div>
+    </nav>
+
+    <script src="{{ url_for('static', filename='js/script.js') }}"></script>
+</body>
+</html>

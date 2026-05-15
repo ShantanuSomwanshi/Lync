@@ -1,0 +1,331 @@
+/* =========================================================
+   LYNC - UNIFIED STYLESHEET
+   ========================================================= */
+
+/* --- 1. Core Variables --- */
+:root {
+    --bg-oled: #000000;
+    --section-bg: #080808;
+    --border: #222222;
+    --border-hover: #3a3a3a;
+    --input-bg: #111111;
+    --text: #ececec;
+    --text-muted: #888888;
+    --primary: #ffffff;
+    --primary-text: #000000;
+}
+
+/* --- 2. Base Setup & Utilities --- */
+body {
+    background-color: var(--bg-oled);
+    color: var(--text);
+    font-family: 'Inter', sans-serif;
+    -webkit-font-smoothing: antialiased;
+}
+
+.fade-in { animation: fadeIn 0.4s ease-out forwards; }
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+.min-vh-100 { min-height: 100vh; }
+
+/* --- 3. Global Components --- */
+.page-title {
+    font-size: 1.25rem;
+    font-weight: 600;
+}
+
+.page-head {
+    /* Container for page headers */
+}
+
+.badge {
+    background-color: #1a1a1a;
+    border: 1px solid #333;
+    color: #aaa;
+    font-size: 0.7rem;
+    padding: 2px 8px;
+    border-radius: 12px;
+    font-weight: 500;
+}
+
+.badge-warning {
+    color: #f5b041;
+    border-color: #5c441c;
+    background-color: #1f1709;
+}
+
+.btn-primary {
+    background-color: var(--primary) !important;
+    color: var(--primary-text) !important;
+    border: none;
+    font-weight: 500;
+    border-radius: 6px;
+    padding: 6px 16px;
+    transition: 0.2s;
+}
+.btn-primary:active { transform: scale(0.96); }
+
+.btn-secondary {
+    background-color: var(--section-bg) !important;
+    color: var(--text) !important;
+    border: 1px solid var(--border) !important;
+    font-weight: 500;
+    border-radius: 6px;
+    padding: 6px 16px;
+    transition: 0.2s;
+}
+.btn-secondary:hover { background-color: #111 !important; }
+.btn-secondary:active { transform: scale(0.96); }
+
+.section {
+    background-color: var(--section-bg);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 16px;
+}
+
+.field label {
+    display: block;
+    font-size: 0.75rem;
+    color: var(--text-muted);
+    margin-bottom: 6px;
+    font-weight: 500;
+}
+
+.input {
+    background-color: var(--input-bg) !important;
+    border: 1px solid var(--border) !important;
+    color: var(--text) !important;
+    border-radius: 6px;
+    font-size: 0.9rem;
+    padding: 10px 12px;
+    box-shadow: none !important;
+}
+
+.input:focus { border-color: #555 !important; }
+
+/* --- 4. Main App Specific (Feed & Profile) --- */
+.tabs {
+    border-bottom: 1px solid var(--border);
+    gap: 20px;
+}
+
+.tabs .tab {
+    padding: 8px 4px;
+    color: var(--text-muted);
+    font-size: 0.9rem;
+    cursor: pointer;
+    border-bottom: 2px solid transparent;
+    transition: 0.2s;
+}
+
+.tabs .tab:hover { color: var(--text); }
+.tabs .tab.active {
+    color: var(--text);
+    font-weight: 500;
+    border-bottom: 2px solid var(--primary);
+}
+
+.read-only-box {
+    background-color: transparent;
+    border: 1px dashed var(--border);
+    padding: 12px;
+    border-radius: 6px;
+    font-size: 0.9rem;
+    min-height: 80px;
+}
+
+.list-view {
+    padding: 0;
+    margin: 0;
+    list-style: none;
+}
+.list-view li {
+    padding: 10px 0;
+    border-bottom: 1px solid var(--border);
+    font-size: 0.9rem;
+}
+.list-view li:last-child { border-bottom: none; }
+
+.skill-pill {
+    background-color: var(--input-bg);
+    border: 1px solid var(--border);
+    padding: 4px 10px;
+    border-radius: 4px;
+    font-size: 0.8rem;
+}
+
+.avatar-box {
+    width: 120px;
+    height: 120px;
+    background-color: var(--input-bg);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+}
+
+.card {
+    background-color: var(--section-bg);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    transition: 0.2s ease-out;
+    cursor: pointer;
+}
+.card:hover {
+    border-color: var(--border-hover);
+    transform: translateY(-2px);
+}
+
+.border-end-md { border-right: 1px solid var(--border); }
+@media (max-width: 768px) {
+    .border-end-md {
+        border-right: none;
+        border-bottom: 1px solid var(--border);
+    }
+}
+
+/* --- 5. Authentication Specific (auth.html) --- */
+.auth-divider {
+    position: relative;
+    text-align: center;
+}
+
+.auth-divider::before {
+    content: "";
+    position: absolute;
+    top: 50%;
+    left: 0;
+    width: 100%;
+    height: 1px;
+    background-color: var(--border);
+    z-index: 1;
+}
+
+.auth-divider span {
+    position: relative;
+    background-color: var(--section-bg);
+    padding: 0 12px;
+    z-index: 2;
+}
+
+.auth-link { transition: 0.2s; }
+.auth-link:hover {
+    color: var(--primary) !important;
+    text-decoration: underline !important;
+}
+
+#auth-subtitle {
+    color: #ffffff !important;
+}
+
+/* --- 6. Bottom Dock Navigation --- */
+.bottom-dock-wrapper {
+    position: fixed;
+    bottom: 20px;
+    left: 0;
+    width: 100%;
+    display: flex;
+    justify-content: center;
+    z-index: 1000;
+    pointer-events: none;
+}
+
+.bottom-dock {
+    pointer-events: auto;
+    background-color: rgba(10, 10, 10, 0.85);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border: 1px solid var(--border);
+    padding: 6px;
+    border-radius: 24px;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+}
+
+.dock-btn {
+    background: transparent;
+    border: none;
+    color: var(--text-muted);
+    padding: 8px 20px;
+    border-radius: 18px;
+    font-size: 0.85rem;
+    font-weight: 500;
+    transition: 0.2s;
+    text-decoration: none;
+}
+
+.dock-btn:hover { color: var(--text); }
+.dock-btn.active {
+    background-color: #222;
+    color: var(--text);
+}
+
+.dock-divider {
+    width: 1px;
+    height: 16px;
+    background-color: var(--border);
+}
+
+.dock-action {
+    background-color: var(--primary) !important;
+    color: var(--primary-text) !important;
+}
+
+/* --- 7. Profile Page Specifics (profile.html) --- */
+
+.profile-banner {
+    height: 140px;
+    width: 100%;
+    transition: background 0.4s ease;
+    border-radius: 8px 8px 0 0;
+}
+
+.profile-header-content {
+    background-color: var(--frappe-section-bg);
+    border: 1px solid var(--frappe-border);
+    border-top: none;
+    border-radius: 0 0 8px 8px;
+}
+
+.profile-avatar-wrapper {
+    margin-top: -50px; /* Pulls the avatar up into the banner */
+    margin-bottom: 15px;
+    display: inline-block;
+}
+
+.avatar-box-large {
+    width: 100px;
+    height: 100px;
+    background-color: var(--frappe-input-bg);
+    border: 4px solid var(--frappe-section-bg); /* Creates a cutout effect */
+    border-radius: 12px;
+    background-size: cover;
+    background-position: center;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+.avatar-box-large:hover {
+    filter: brightness(1.2);
+}
+
+.preset-box {
+    width: 35px;
+    height: 35px;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: transform 0.2s, outline 0.2s;
+    outline: 2px solid transparent;
+    outline-offset: 2px;
+}
+
+.preset-box:hover {
+    transform: scale(1.1);
+}
+
+.preset-box.active {
+    outline: 2px solid var(--frappe-primary);
+}
