@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LYNC — Feed</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" />
+  <link rel="stylesheet" href="style.css" />
+  <style>
+    .topbar { background: #fff; border-bottom: 1px solid #E2E8F0; padding: 12px 24px; display: flex; align-items: center; justify-content: space-between; position: sticky; top: 0; z-index: 100; }
+    .filter-bar { background: #fff; border-bottom: 1px solid #E2E8F0; padding: 10px 24px; display: flex; gap: 12px; flex-wrap: wrap; }
+    .filter-bar select { width: auto; padding: 6px 12px !important; font-size: 13px; }
+    .post-grid { padding: 24px; padding-bottom: 96px; }
+    .post-card { background: #fff; border-radius: 12px; border: 1px solid #E2E8F0; padding: 20px; height: 100%; display: flex; flex-direction: column; gap: 10px; transition: box-shadow 0.15s; }
+    .post-card:hover { box-shadow: 0 4px 16px rgba(0,0,0,0.10); }
+    .post-card h5 { margin: 0; font-size: 16px; font-weight: 700; color: #1E293B; }
+    .post-card .hackathon { font-size: 12px; color: #94A3B8; margin: 0; }
+    .post-card .desc { font-size: 13px; color: #475569; margin: 0; }
+    .post-card .footer { margin-top: auto; font-size: 12px; color: #94A3B8; }
+    .empty-state { text-align: center; padding: 80px 0; color: #94A3B8; }
+  </style>
+</head>
+<body>
+
+  <div class="topbar">
+    <span style="font-weight:800;font-size:20px;color:#4F46E5;letter-spacing:-0.5px;">LYNC</span>
+    <span id="username" style="font-size:13px;color:#64748B;"></span>
+  </div>
+
+  <div class="filter-bar">
+    <select id="filter-tech" onchange="applyFilters()">
+      <option value="">All Tech Stacks</option>
+      <option>React</option>
+      <option>Node.js</option>
+      <option>Python</option>
+      <option>Flutter</option>
+      <option>Vue</option>
+      <option>Django</option>
+      <option>Next.js</option>
+      <option>TypeScript</option>
+      <option>Firebase</option>
+      <option>MongoDB</option>
+    </select>
+    <select id="filter-role" onchange="applyFilters()">
+      <option value="">All Roles</option>
+      <option>Frontend</option>
+      <option>Backend</option>
+      <option>Designer</option>
+      <option>ML Engineer</option>
+      <option>DevOps</option>
+      <option>Mobile</option>
+      <option>Full Stack</option>
+    </select>
+  </div>
+
+  <div class="post-grid">
+    <div class="row g-3" id="card-grid">
+      <div class="empty-state col-12">Loading...</div>
+    </div>
+  </div>
+
+  <div class="dock" id="dock"></div>
+
+  <script src="app.js"></script>
+  <script>
+    const API = 'http://localhost:5000';
+    authGuard();
+
+    const userRaw = localStorage.getItem('lync_user');
+    const user = userRaw ? JSON.parse(userRaw) : {};
+    document.getElementById('username').textContent = user.name ? `Hi, ${user.name}` : '';
+
+    let allPosts = [];
+
+    function timeSince(isoStr) {
+      const utcIso = isoStr.endsWith('Z') ? isoStr : `${isoStr}Z`;
+      const diff = Date.now() - new Date(utcIso).getTime();
+      const m = Math.floor(diff / 60000);
+      if (m < 1)  return 'just now';
+      if (m < 60) return `${m}m ago`;
+      const h = Math.floor(m / 60);
+      if (h < 24) return `${h}h ago`;
+      return `${Math.floor(h / 24)}d ago`;
+    }
+
+    function buildCard(post) {
+      const techBadges = post.tech_stack
+        ? post.tech_stack.split(',').map(t => `<span class="badge-tech">${t.trim()}</span>`).join('')
+        : '';
+      const roleBadges = post.roles_needed
+        ? post.roles_needed.split(',').map(r => `<span class="badge-role">${r.trim()}</span>`).join('')
+        : '';
+      const isAuthor = post.author_id === user.id;
+      const buttonText = isAuthor ? 'Your post' : 'Request to Join';
+      const buttonDisabled = isAuthor ? 'disabled' : '';
+
+      return `
+        <div class="col-sm-6 col-lg-4">
+          <div class="post-card">
+            <h5>${post.title}</h5>
+            <p class="hackathon">Team: ${post.team_name || 'No team name'}</p>
+            <p class="hackathon">${post.hackathon || 'Open Hackathon'}</p>
+            <p class="desc desc-clamp">${post.description}</p>
+            <div>${techBadges}</div>
+            <div>${roleBadges}</div>
+            <button id="join-btn-${post.id}" class="btn btn-outline-primary btn-sm" ${buttonDisabled} onclick="requestJoin(${post.id})">${buttonText}</button>
+            <div id="join-error-${post.id}" style="color:#EF4444;font-size:12px;margin-top:6px;"></div>
+            <div class="footer">
+              Posted by <strong>${post.author_name}</strong> · ${timeSince(post.created_at)}
+            </div>
+          </div>
+        </div>`;
+    }
+
+    async function requestJoin(postId) {
+      const errorEl = document.getElementById(`join-error-${postId}`);
+      const btn = document.getElementById(`join-btn-${postId}`);
+      if (!btn || !errorEl) return;
+
+      errorEl.textContent = '';
+      const userRaw = localStorage.getItem('lync_user');
+      const currentUser = userRaw ? JSON.parse(userRaw) : {};
+      if (!currentUser.id) {
+        errorEl.textContent = 'You must be logged in to request to join.';
+        return;
+      }
+
+      btn.disabled = true;
+      btn.textContent = 'Requesting...';
+
+      try {
+        const res = await fetch(API + '/api/requests', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ post_id: postId, requester_id: currentUser.id }),
+        });
+        const data = await res.json();
+
+        if (data.success) {
+          btn.textContent = 'Requested ✓';
+          btn.disabled = true;
+        } else {
+          btn.textContent = 'Request to Join';
+          btn.disabled = false;
+          errorEl.textContent = data.error || 'Unable to send request.';
+        }
+      } catch (e) {
+        btn.textContent = 'Request to Join';
+        btn.disabled = false;
+        errorEl.textContent = 'Unable to reach server.';
+      }
+    }
+
+    function renderPosts(list) {
+      const grid = document.getElementById('card-grid');
+      if (!list.length) {
+        grid.innerHTML = '<div class="empty-state col-12"><p style="font-size:15px;">No postings found.</p><p style="font-size:13px;">Be the first to post a team!</p></div>';
+        return;
+      }
+      grid.innerHTML = list.map(buildCard).join('');
+    }
+
+    function applyFilters() {
+      const tech = document.getElementById('filter-tech').value.toLowerCase();
+      const role = document.getElementById('filter-role').value.toLowerCase();
+      const filtered = allPosts.filter(p => {
+        const matchTech = !tech || p.tech_stack.toLowerCase().includes(tech);
+        const matchRole = !role || p.roles_needed.toLowerCase().includes(role);
+        return matchTech && matchRole;
+      });
+      renderPosts(filtered);
+    }
+
+    async function loadFeed() {
+      try {
+        const res  = await fetch(API + '/api/feed');
+        const data = await res.json();
+        if (data.success) {
+          allPosts = data.posts;
+          renderPosts(allPosts);
+        }
+      } catch (e) {
+        document.getElementById('card-grid').innerHTML =
+          '<div class="empty-state col-12"><p>Could not connect to server.</p></div>';
+      }
+    }
+
+    loadFeed();
+    renderDock('feed');
+  </script>
+</body>
+</html>

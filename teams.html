@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Teams - LYNC</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="style.css" />
+    <style>
+        body {
+            display: flex;
+            height: 100vh;
+            overflow: hidden;
+            background-color: #f8f9fa;
+        }
+        .teams-container {
+            display: flex;
+            width: 100%;
+            height: 100%;
+        }
+        .team-list-panel {
+            width: 300px;
+            border-right: 1px solid #e0e0e0;
+            overflow-y: auto;
+            background-color: white;
+            padding: 20px;
+        }
+        .chat-panel {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            background-color: white;
+        }
+        .chat-header {
+            padding: 20px;
+            border-bottom: 1px solid #e0e0e0;
+            background-color: #f8f9fa;
+        }
+        .chat-messages {
+            flex: 1;
+            overflow-y: auto;
+            padding: 20px;
+        }
+        .message {
+            margin-bottom: 15px;
+        }
+        .message-left {
+            text-align: left;
+        }
+        .message-right {
+            text-align: right;
+        }
+        .message-bubble {
+            display: inline-block;
+            max-width: 70%;
+            padding: 10px 15px;
+            border-radius: 10px;
+            word-wrap: break-word;
+        }
+        .message-left .message-bubble {
+            background-color: #e9ecef;
+            color: #000;
+        }
+        .message-right .message-bubble {
+            background-color: #007bff;
+            color: white;
+        }
+        .message-sender {
+            font-size: 0.85rem;
+            color: #666;
+            margin-bottom: 5px;
+        }
+        .message-time {
+            font-size: 0.75rem;
+            color: #999;
+            margin-top: 5px;
+        }
+        .chat-input-area {
+            padding: 20px;
+            border-top: 1px solid #e0e0e0;
+            background-color: #f8f9fa;
+        }
+        .chat-input-group {
+            display: flex;
+            gap: 10px;
+        }
+        .chat-input-group input {
+            flex: 1;
+        }
+        .team-card {
+            padding: 15px;
+            margin-bottom: 15px;
+            border: 1px solid #e0e0e0;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s;
+            background-color: white;
+        }
+        .team-card:hover {
+            background-color: #f0f0f0;
+            border-color: #007bff;
+        }
+        .team-card.active {
+            background-color: #e3f2fd;
+            border-color: #007bff;
+        }
+        .team-title {
+            font-weight: 600;
+            margin-bottom: 5px;
+        }
+        .team-name {
+            font-size: 0.85rem;
+            color: #666;
+            margin-bottom: 8px;
+        }
+        .member-badge {
+            display: inline-block;
+            margin-right: 8px;
+            margin-bottom: 5px;
+            padding: 5px 10px;
+            background-color: #e0e0e0;
+            border-radius: 20px;
+            font-size: 0.75rem;
+        }
+        .member-badge.lead {
+            background-color: #ffd700;
+            font-weight: 600;
+        }
+        .no-teams {
+            text-align: center;
+            color: #999;
+            padding: 40px 20px;
+        }
+        .no-chat-selected {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #999;
+            height: 100%;
+        }
+    </style>
+</head>
+<body>
+    <div class="teams-container">
+        <!-- Team List Panel -->
+        <div class="team-list-panel">
+            <h5 class="mb-4">Teams</h5>
+            <div id="teamsList"></div>
+        </div>
+
+        <!-- Chat Panel -->
+        <div class="chat-panel">
+            <div id="chatContent">
+                <div class="no-chat-selected">
+                    <span>Select a team to view group chat</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="dock" id="dock"></div>
+
+    <script src="app.js"></script>
+    <script>
+        authGuard();
+        renderDock('teams');
+        const currentUser = JSON.parse(localStorage.getItem('lync_user') || '{}');
+        let selectedTeam = null;
+        let pollInterval = null;
+
+        async function loadTeams() {
+            try {
+                const response = await fetch(`/api/teams?user_id=${currentUser.id}`);
+                const data = await response.json();
+                if (data.success) {
+                    renderTeamList(data.teams);
+                } else {
+                    console.error('Failed to load teams:', data.error);
+                }
+            } catch (error) {
+                console.error('Error loading teams:', error);
+            }
+        }
+
+        function renderTeamList(teams) {
+            const list = document.getElementById('teamsList');
+            if (teams.length === 0) {
+                list.innerHTML = '<div class="no-teams">No teams yet</div>';
+                return;
+            }
+            list.innerHTML = teams.map(team => `
+                <div class="team-card ${selectedTeam?.id === team.id ? 'active' : ''}" onclick="selectTeam(${JSON.stringify(team).replace(/"/g, '&quot;')})">
+                    <div class="team-title">${team.title}</div>
+                    <div class="team-name">${team.team_name || 'Team'}</div>
+                    <div>
+                        ${team.members.map(m => `<span class="member-badge ${m.is_lead ? 'lead' : ''}">${m.name}</span>`).join('')}
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function selectTeam(team) {
+            selectedTeam = team;
+            loadChatMessages();
+            clearInterval(pollInterval);
+            pollInterval = setInterval(pollChatMessages, 3000);
+            renderTeamList([team]); // Update UI to show selection
+            loadTeams(); // Refresh full list
+        }
+
+        async function loadChatMessages() {
+            try {
+                const response = await fetch(`/api/team-chat?post_id=${selectedTeam.post_id}`);
+                const data = await response.json();
+                if (data.success) {
+                    renderChatPanel(data.messages);
+                }
+            } catch (error) {
+                console.error('Error loading chat:', error);
+            }
+        }
+
+        async function pollChatMessages() {
+            try {
+                const response = await fetch(`/api/team-chat?post_id=${selectedTeam.post_id}`);
+                const data = await response.json();
+                if (data.success && data.messages.length !== (selectedTeam.messageCount || 0)) {
+                    selectedTeam.messageCount = data.messages.length;
+                    renderChatPanel(data.messages);
+                }
+            } catch (error) {
+                console.error('Error polling chat:', error);
+            }
+        }
+
+        function renderChatPanel(messages) {
+            const chatContent = document.getElementById('chatContent');
+            chatContent.innerHTML = `
+                <div class="chat-header">
+                    <h6 class="mb-0">${selectedTeam.title}</h6>
+                    <small class="text-muted">${selectedTeam.team_name || 'Team'}</small>
+                </div>
+                <div class="chat-messages">
+                    ${messages.map(msg => `
+                        <div class="message ${msg.sender_id === currentUser.id ? 'message-right' : 'message-left'}">
+                            ${msg.sender_id !== currentUser.id ? `<div class="message-sender">${msg.sender_name}</div>` : ''}
+                            <div class="message-bubble">
+                                ${msg.body}
+                                <div class="message-time">${new Date(msg.created_at).toLocaleTimeString()}</div>
+                            </div>
+                        </div>
+                    `).join('')}
+                </div>
+                <div class="chat-input-area">
+                    <div class="chat-input-group">
+                        <input type="text" id="messageInput" class="form-control" placeholder="Type a message..." />
+                        <button class="btn btn-primary" onclick="sendMessage()">Send</button>
+                    </div>
+                </div>
+            `;
+            document.getElementById('messageInput')?.addEventListener('keypress', (e) => {
+                if (e.key === 'Enter') sendMessage();
+            });
+        }
+
+        async function sendMessage() {
+            const input = document.getElementById('messageInput');
+            const body = input?.value.trim();
+            if (!body) return;
+
+            try {
+                const response = await fetch('/api/team-chat', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        post_id: selectedTeam.post_id,
+                        sender_id: currentUser.id,
+                        body: body,
+                    }),
+                });
+                const data = await response.json();
+                if (data.success) {
+                    input.value = '';
+                    loadChatMessages();
+                } else {
+                    alert('Failed to send message: ' + data.error);
+                }
+            } catch (error) {
+                console.error('Error sending message:', error);
+            }
+        }
+
+        loadTeams();
+    </script>
+</body>
+</html>
